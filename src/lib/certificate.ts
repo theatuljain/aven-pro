@@ -50,11 +50,13 @@ function fitTextSize(pdf: jsPDF, text: string, maxWidth: number, startSize: numb
 }
 
 function safeFilePart(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "certificate";
+  return (
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "certificate"
+  );
 }
 
 function drawPage(
@@ -74,66 +76,73 @@ function drawPage(
 ) {
   pdf.addImage(bgDataUrl, "JPEG", 0, 0, PAGE_W, PAGE_H, "avenpro-cert-bg", "FAST");
 
-  // Title
+  // Large bold main heading matching sample 2 proportions
   pdf.setFont("times", "bold");
-  pdf.setFontSize(27);
+  pdf.setFontSize(36);
   pdf.setTextColor(11, 61, 27);
-  pdf.text("CERTIFICATE", CENTER_X, 49.5, { align: "center" });
+  pdf.text("CERTIFICATE", CENTER_X, 50.5, { align: "center" });
 
-  // Subtitle with flanking lines
+  // Subtitle with flanking green divider lines
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(11);
+  pdf.setFontSize(13.5);
   pdf.setTextColor(28, 36, 32);
-  pdf.text("OF PARTICIPATION", CENTER_X, 57.5, { align: "center" });
+  pdf.text("OF PARTICIPATION", CENTER_X, 59.0, { align: "center" });
   pdf.setDrawColor(20, 96, 44);
-  pdf.setLineWidth(0.35);
-  pdf.line(94, 56.2, 121, 56.2);
-  pdf.line(176, 56.2, 203, 56.2);
+  pdf.setLineWidth(0.4);
+  pdf.line(84, 57.5, 118, 57.5);
+  pdf.line(179, 57.5, 213, 57.5);
 
-  // Presentation line
+  // Presentation label
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8.5);
-  pdf.setTextColor(40, 48, 44);
-  pdf.text("THIS CERTIFICATE IS PROUDLY PRESENTED TO", CENTER_X, 65.5, { align: "center" });
+  pdf.setFontSize(9.5);
+  pdf.setTextColor(28, 36, 32);
+  pdf.text("THIS CERTIFICATE IS PROUDLY PRESENTED TO", CENTER_X, 67.5, { align: "center" });
 
   // Participant name
   const displayName = participantName.trim() || "Participant";
   pdf.setFont("times", "bold");
-  fitTextSize(pdf, displayName, 175, 22, 13);
+  fitTextSize(pdf, displayName, 185, 27, 15);
   pdf.setTextColor(28, 36, 32);
-  pdf.text(displayName, CENTER_X, 76.5, { align: "center" });
+  pdf.text(displayName, CENTER_X, 79.5, { align: "center" });
 
   // Name underline
-  pdf.setDrawColor(63, 74, 69);
-  pdf.setLineWidth(0.3);
-  pdf.line(76, 79.5, 221, 79.5);
+  pdf.setDrawColor(45, 55, 50);
+  pdf.setLineWidth(0.35);
+  pdf.line(74, 82.5, 223, 82.5);
 
   const cleanTeam = teamName?.trim() ?? "";
   const hasTeam = cleanTeam.length > 0;
   if (hasTeam) {
     pdf.setFont("helvetica", "bold");
     const teamLabel = `Team: ${cleanTeam}`;
-    fitTextSize(pdf, teamLabel, 175, 11, 8.5);
+    fitTextSize(pdf, teamLabel, 185, 12.5, 9.5);
     pdf.setTextColor(11, 61, 27);
-    pdf.text(teamLabel, CENTER_X, 86.0, { align: "center" });
+    pdf.text(teamLabel, CENTER_X, 89.0, { align: "center" });
   }
 
-  // Sport / Talent label + name
-  pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(8.5);
-  pdf.setTextColor(63, 74, 69);
-  pdf.text("FOR PARTICIPATING IN", CENTER_X, hasTeam ? 93.5 : 90.0, { align: "center" });
-
-  const displaySport = sportName.trim().toUpperCase();
+  // Wide bold forest-green highlight line featuring the sport / talent name
+  const cleanSport = sportName.trim();
+  const headline = `FOR PARTICIPATING IN ${cleanSport.toUpperCase()}`;
   pdf.setFont("times", "bold");
-  fitTextSize(pdf, displaySport, 185, hasTeam ? 18 : 20, 12);
+  fitTextSize(pdf, headline, 222, hasTeam ? 21 : 23, 13.5);
   pdf.setTextColor(20, 96, 44);
-  pdf.text(displaySport, CENTER_X, hasTeam ? 102.0 : 99.5, { align: "center" });
+  pdf.text(headline, CENTER_X, hasTeam ? 98.5 : 95.5, { align: "center" });
 
+  // Rich 2-line recognition paragraph
   pdf.setFont("helvetica", "normal");
-  pdf.setFontSize(9.5);
+  pdf.setFontSize(10.5);
   pdf.setTextColor(39, 39, 42);
-  pdf.text("At the AvenPro Universal Sports & Talent Competition.", CENTER_X, hasTeam ? 109.0 : 107.5, { align: "center" });
+  const line1 = hasTeam
+    ? "In recognition of active participation, teamwork, and exemplary sportsmanship shown"
+    : "In recognition of dedication, skill, and exemplary spirit shown in";
+  const line2 = hasTeam
+    ? `for ${cleanTeam} in ${cleanSport} at the AvenPro Universal Sports & Talent Competition.`
+    : `${cleanSport} at the AvenPro Universal Sports & Talent Competition.`;
+  const line1Fit = fitTextSize(pdf, line1, 220, 10.5, 8.5);
+  const line2Fit = fitTextSize(pdf, line2, 220, 10.5, 8.5);
+  pdf.setFontSize(Math.min(line1Fit, line2Fit));
+  pdf.text(line1, CENTER_X, hasTeam ? 105.5 : 103.5, { align: "center" });
+  pdf.text(line2, CENTER_X, hasTeam ? 111.0 : 109.5, { align: "center" });
 
   // Autofilled date above the left DATE line (authorized signature on the right stays blank)
   pdf.setFont("helvetica", "bold");
