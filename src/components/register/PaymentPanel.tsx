@@ -86,7 +86,13 @@ export function PaymentPanel({ registration, phone }: { registration: PublicRegi
   const [copied, setCopied] = useState(false);
   const canPay = (r.paymentStatus === "Pending" || r.paymentStatus === "Rejected") && r.amount > 0;
   const upiReady = isUpiId(payment.upiId);
-  const link = upiLink({ upiId: payment.upiId.trim(), payeeName: payment.payeeName, amount: r.amount, reference: r.id });
+  const link = upiLink({
+    upiId: payment.upiId.trim(),
+    payeeName: payment.payeeName,
+    amount: r.amount,
+    reference: r.id,
+    merchantCode: payment.merchantCode,
+  });
   const status = {
     Pending: [t("Payment status: Pending."), t("Pay the amount, then send the proof below."), "bg-amber-50"],
     Submitted: [t("Payment status: Under verification."), t("The organisers will check your payment. Use Check Status to see the result."), "bg-sky-50"],

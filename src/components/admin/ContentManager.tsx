@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { decodeQrImage } from "@/lib/qr";
 import { useData } from "@/lib/store";
 import type { Faq, SiteContent, TeamPerson } from "@/lib/types";
-import { isUpiId } from "@/lib/upi";
+import { isUpiId, parseUpiUri } from "@/lib/upi";
 import { Field } from "../Field";
 import { ImagePicker, Title, VideoPicker, useSave } from "./common";
 
@@ -15,8 +16,40 @@ export function ContentManager() {
   const content = draft ?? saved;
   const { save, status, clear } = useSave();
   const [upiError, setUpiError] = useState("");
+  const [qrStatus, setQrStatus] = useState<{ kind: "busy" | "ok" | "error"; text: string } | null>(null);
   const change = (next: Partial<SiteContent>) => { setDraft({ ...content, ...next }); clear(); };
   const patch = (key: Section, value: object) => change({ [key]: { ...content[key], ...value } });
+
+  async function importQr(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setQrStatus({ kind: "busy", text: "Reading QR code…" });
+    setUpiError("");
+    try {
+      const raw = await decodeQrImage(file);
+      const parsed = parseUpiUri(raw);
+      if (!parsed) {
+        setQrStatus({ kind: "error", text: "This QR code is not a standard UPI payment QR. Enter the UPI ID manually." });
+        return;
+      }
+      patch("payment", {
+        upiId: parsed.upiId,
+        payeeName: parsed.payeeName || content.payment.payeeName,
+        merchantCode: parsed.merchantCode || undefined,
+      });
+      const signedNote = parsed.signed ? " (bank signature removed so each sport's fixed fee can be filled)" : "";
+      setQrStatus({
+        kind: "ok",
+        text: `QR read! Filled UPI ID: ${parsed.upiId}${signedNote}. Check the details below and click Save changes.`,
+      });
+    } catch (error) {
+      setQrStatus({
+        kind: "error",
+        text: error instanceof Error ? error.message : "Could not read this QR image. Enter the UPI ID manually.",
+      });
+    }
+  }
   const person = (id: string, value: Partial<TeamPerson>) => change({ team: content.team.map((p) => (p.id === id ? { ...p, ...value } : p)) });
 
   const question = (id: string, value: Partial<Faq>) => change({ faq: content.faq.map((f) => (f.id === id ? { ...f, ...value } : f)) });
@@ -110,7 +143,31 @@ export function ContentManager() {
         <section className={box}>
           <h2 className={heading}>UPI payment</h2>
           <p className="text-sm text-zinc-600">Money from registrations goes to this UPI ID. Check it carefully before saving.</p>
-          {input("payment", "upiId", "UPI ID, for example name@bank")}
+          <Field label="Import from UPI QR photo (optional)" hint="Upload a clean screenshot of your PhonePe / Paytm / GPay / Bank QR to auto-fill the UPI ID below.">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={importQr}
+              className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-light file:px-4 file:py-2 file:font-semibold file:text-brand hover:file:brightness-95"
+            />
+          </Field>
+          {qrStatus && (
+            <p
+              role={qrStatus.kind === "error" ? "alert" : "status"}
+              className={`rounded-lg px-3 py-2 text-sm ${
+                qrStatus.kind === "error" ? "bg-red-50 font-medium text-accent" : qrStatus.kind === "ok" ? "bg-brand-light font-medium text-brand-dark" : "bg-zinc-100 text-zinc-700"
+              }`}
+            >
+              {qrStatus.text}
+            </p>
+          )}
+          <Field label="UPI ID, for example name@bank">
+            <input
+              className="input"
+              value={content.payment.upiId}
+              onChange={(e) => patch("payment", { upiId: e.target.value, merchantCode: undefined })}
+            />
+          </Field>
           {input("payment", "payeeName", "Name shown to the payer")}
         </section>
         <div className="sticky bottom-0 flex items-center gap-4 border-t border-zinc-200 bg-zinc-50 py-4">
