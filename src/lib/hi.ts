@@ -269,6 +269,7 @@ export const hi: Record<string, string> = {
   "Pay {amount} by UPI": "UPI से {amount} भरें",
   "UPI QR code": "UPI QR कोड",
   "Scan with any UPI app. Check the name and amount before paying.": "किसी भी UPI ऐप से स्कैन करें। भुगतान से पहले नाम और राशि जाँचें।",
+  "Scan with any UPI app and enter {amount} manually.": "किसी भी UPI ऐप से स्कैन करें और {amount} खुद दर्ज करें।",
   Copy: "कॉपी करें",
   Copied: "कॉपी हो गया",
   "Pay with a UPI app": "UPI ऐप से भरें",

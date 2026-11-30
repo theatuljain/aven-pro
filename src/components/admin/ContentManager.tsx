@@ -1,6 +1,8 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- QR preview is an inline data URL stored in MongoDB */
 import { useState } from "react";
+import { compressImage } from "@/lib/image";
 import { decodeQrImage } from "@/lib/qr";
 import { useData } from "@/lib/store";
 import type { Faq, SiteContent, TeamPerson } from "@/lib/types";
@@ -24,16 +26,28 @@ export function ContentManager() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    setQrStatus({ kind: "busy", text: "Reading QR code…" });
+    setQrStatus({ kind: "busy", text: "Reading and preparing QR image…" });
     setUpiError("");
+    let qrImage: string;
+    try {
+      qrImage = await compressImage(file, 220_000);
+    } catch {
+      setQrStatus({ kind: "error", text: "This image could not be read or is too large. Choose a smaller JPG, PNG, or WebP screenshot." });
+      return;
+    }
     try {
       const raw = await decodeQrImage(file);
       const parsed = parseUpiUri(raw);
       if (!parsed) {
-        setQrStatus({ kind: "error", text: "This QR code is not a standard UPI payment QR. Enter the UPI ID manually." });
+        patch("payment", { qrImage });
+        setQrStatus({
+          kind: "ok",
+          text: "QR photo attached (no standard UPI ID found inside). Click Save changes to store this QR photo in the database, or enter a UPI ID below.",
+        });
         return;
       }
       patch("payment", {
+        qrImage,
         upiId: parsed.upiId,
         payeeName: parsed.payeeName || content.payment.payeeName,
         merchantCode: parsed.merchantCode || undefined,
@@ -41,12 +55,13 @@ export function ContentManager() {
       const signedNote = parsed.signed ? " (bank signature removed so each sport's fixed fee can be filled)" : "";
       setQrStatus({
         kind: "ok",
-        text: `QR read! Filled UPI ID: ${parsed.upiId}${signedNote}. Check the details below and click Save changes.`,
+        text: `QR photo attached & decoded (${parsed.upiId}${signedNote}). Keep UPI ID for automatic fixed-amount QR, or clear UPI ID to show this QR photo as-is. Click Save changes.`,
       });
-    } catch (error) {
+    } catch {
+      patch("payment", { qrImage });
       setQrStatus({
-        kind: "error",
-        text: error instanceof Error ? error.message : "Could not read this QR image. Enter the UPI ID manually.",
+        kind: "ok",
+        text: "QR photo attached, but UPI ID could not be auto-read from the image. Click Save changes to show this QR photo directly (users will enter the fee manually), or type a UPI ID below.",
       });
     }
   }
@@ -142,15 +157,35 @@ export function ContentManager() {
         </section>
         <section className={box}>
           <h2 className={heading}>UPI payment</h2>
-          <p className="text-sm text-zinc-600">Money from registrations goes to this UPI ID. Check it carefully before saving.</p>
-          <Field label="Import from UPI QR photo (optional)" hint="Upload a clean screenshot of your PhonePe / Paytm / GPay / Bank QR to auto-fill the UPI ID below.">
+          <p className="text-sm text-zinc-600">
+            If a UPI ID is saved, users get a dynamic QR with each sport&apos;s exact fee pre-filled. If UPI ID is empty and a QR photo is saved below, users see that QR photo directly.
+          </p>
+          <Field label="Upload UPI QR photo (saved in database)" hint="Auto-fills the UPI ID if readable, and saves the QR photo in MongoDB when you click Save changes.">
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/*"
               onChange={importQr}
               className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand-light file:px-4 file:py-2 file:font-semibold file:text-brand hover:file:brightness-95"
             />
           </Field>
+          {content.payment.qrImage && (
+            <div className="flex flex-wrap items-center gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+              <img src={content.payment.qrImage} alt="Saved payment QR" className="size-28 rounded-lg border border-zinc-200 bg-white object-contain" />
+              <div className="space-y-2">
+                <p className="text-sm font-medium text-zinc-800">QR photo attached</p>
+                <button
+                  type="button"
+                  className="btn-outline text-accent border-accent hover:bg-red-50"
+                  onClick={() => {
+                    patch("payment", { qrImage: undefined });
+                    setQrStatus({ kind: "ok", text: "QR photo removed. Click Save changes to delete it from the database." });
+                  }}
+                >
+                  Delete QR photo
+                </button>
+              </div>
+            </div>
+          )}
           {qrStatus && (
             <p
               role={qrStatus.kind === "error" ? "alert" : "status"}

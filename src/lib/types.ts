@@ -117,7 +117,7 @@ export interface SiteContent {
   team: TeamPerson[];
   contact: { address: string; phone: string; email: string; hours: string };
   social: { instagram: string; facebook: string; youtube: string };
-  payment: { upiId: string; payeeName: string; merchantCode?: string };
+  payment: { upiId: string; payeeName: string; merchantCode?: string; qrImage?: string };
 }
 
 /** Stored in the database. The version stops one save from overwriting another. */

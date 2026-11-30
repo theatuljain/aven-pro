@@ -5,13 +5,22 @@ import type { SiteDocument } from "@/lib/types";
 
 const isObject = (value: unknown) => !!value && typeof value === "object" && !Array.isArray(value);
 
+const isQrImage = (value: unknown) =>
+  value === undefined ||
+  value === "" ||
+  (typeof value === "string" &&
+    /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(value) &&
+    value.length <= 280_000);
+
 function valid(body: Partial<SiteDocument> | null): body is SiteDocument {
+  const payment = isObject(body?.content) ? (body!.content as { payment?: { qrImage?: unknown } }).payment : undefined;
   return (
     !!body &&
     Number.isInteger(body.version) &&
     Array.isArray(body.competitions) &&
     body.competitions.every((c) => isObject(c) && typeof c.slug === "string" && !!c.slug && typeof c.name === "string") &&
-    isObject(body.content)
+    isObject(body.content) &&
+    isQrImage(payment?.qrImage)
   );
 }
 

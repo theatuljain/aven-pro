@@ -86,6 +86,8 @@ export function PaymentPanel({ registration, phone }: { registration: PublicRegi
   const [copied, setCopied] = useState(false);
   const canPay = (r.paymentStatus === "Pending" || r.paymentStatus === "Rejected") && r.amount > 0;
   const upiReady = isUpiId(payment.upiId);
+  const hasSavedQr = typeof payment.qrImage === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(payment.qrImage);
+  const paymentReady = upiReady || hasSavedQr;
   const link = upiLink({
     upiId: payment.upiId.trim(),
     payeeName: payment.payeeName,
@@ -115,8 +117,8 @@ export function PaymentPanel({ registration, phone }: { registration: PublicRegi
         {r.amount > 0 ? <><strong>{status[0]}</strong> {status[1]}{r.utr && <span className="mt-1 block">UTR: {r.utr}</span>}</> : t("No fee is needed for this registration.")}
       </div>
 
-      {canPay && !upiReady && <p className="card p-6 text-sm">{t("Online payment is not available yet.")}</p>}
-      {canPay && upiReady && (
+      {canPay && !paymentReady && <p className="card p-6 text-sm">{t("Online payment is not available yet.")}</p>}
+      {canPay && paymentReady && (
         <>
           {r.paymentStatus === "Pending" && (
             <p className="rounded-xl border border-gold bg-amber-50 p-4 text-sm font-medium">
@@ -126,16 +128,26 @@ export function PaymentPanel({ registration, phone }: { registration: PublicRegi
           )}
           <div className="card space-y-4 p-6 text-center">
             <h2 className="font-display text-2xl font-semibold text-brand">{t("Pay {amount} by UPI", { amount: money(r.amount) })}</h2>
-            <QrCode value={link} />
-            <p className="text-sm text-zinc-600">{t("Scan with any UPI app. Check the name and amount before paying.")}</p>
-            <p className="text-sm">
-              {payment.payeeName}<br />
-              <strong className="break-all">{payment.upiId}</strong>{" "}
-              <button type="button" className="ml-1 cursor-pointer font-semibold text-accent underline" onClick={() => navigator.clipboard?.writeText(payment.upiId.trim()).then(() => setCopied(true)).catch(() => {})}>
-                {t(copied ? "Copied" : "Copy")}
-              </button>
-            </p>
-            <a href={link} className="btn-green w-full sm:hidden">{t("Pay with a UPI app")}</a>
+            {upiReady ? (
+              <>
+                <QrCode value={link} />
+                <p className="text-sm text-zinc-600">{t("Scan with any UPI app. Check the name and amount before paying.")}</p>
+                <p className="text-sm">
+                  {payment.payeeName}<br />
+                  <strong className="break-all">{payment.upiId}</strong>{" "}
+                  <button type="button" className="ml-1 cursor-pointer font-semibold text-accent underline" onClick={() => navigator.clipboard?.writeText(payment.upiId.trim()).then(() => setCopied(true)).catch(() => {})}>
+                    {t(copied ? "Copied" : "Copy")}
+                  </button>
+                </p>
+                <a href={link} className="btn-green w-full sm:hidden">{t("Pay with a UPI app")}</a>
+              </>
+            ) : (
+              <>
+                <img src={payment.qrImage} alt={t("UPI QR code")} className="mx-auto max-h-72 rounded-xl border border-zinc-200 object-contain" />
+                <p className="text-sm text-zinc-600">{t("Scan with any UPI app and enter {amount} manually.", { amount: money(r.amount) })}</p>
+                {payment.payeeName && <p className="text-sm font-medium">{payment.payeeName}</p>}
+              </>
+            )}
           </div>
           <ProofForm registration={r} phone={phone} onSubmitted={(next) => { setR(next); window.scrollTo({ top: 0 }); }} />
         </>
