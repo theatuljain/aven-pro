@@ -2,6 +2,7 @@
 
 import { useT } from "@/lib/i18n";
 import Link from "next/link";
+import { Fragment } from "react";
 import { useData } from "@/lib/store";
 import { EventBanner } from "./EventBanner";
 import { Hero } from "./Hero";
@@ -77,10 +78,42 @@ function Steps() {
   );
 }
 
+/** A heading longer than this is really a paragraph, so it is shown as one. */
+const LONG_HEADING = 70;
+
+function About() {
+  const t = useT();
+  const { about } = useData().content;
+  const heading = t(about.heading).trim();
+  const isLong = heading.length > LONG_HEADING;
+  const title = !heading || isLong ? t("About AvenPro") : heading;
+  return (
+    <section id="about" className="py-14 sm:py-20">
+      <div className="container-page grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
+        <div className="min-w-0 wrap-break-word">
+          <h2 className="font-display text-4xl leading-tight font-extrabold text-brand-dark italic sm:text-5xl">{title}</h2>
+          <span aria-hidden className="mt-3 block h-1.5 w-24 -skew-x-30 bg-gradient-to-r from-brand via-gold to-accent" />
+          {isLong && <p className="mt-6 whitespace-pre-line border-l-4 border-gold pl-4 text-base leading-relaxed font-medium text-brand-dark sm:text-lg">{heading}</p>}
+          <p className="mt-5 whitespace-pre-line leading-relaxed text-zinc-700">{t(about.body)}</p>
+        </div>
+        <div className="mx-auto w-full min-w-0 max-w-2xl">
+          {about.video ? (
+            <Video id={about.video} loop className="aspect-video w-full rounded-[2rem] object-cover" />
+          ) : about.image ? (
+            <Picture id={about.image} alt={title} className="aspect-4/3 w-full rounded-[2rem]" />
+          ) : (
+            <MotivationReel />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Home() {
   const t = useT();
   const { content, media } = useData();
-  const { about, team, contact } = content;
+  const { team, contact } = content;
   const gallery = media.filter((m) => m.inGallery);
   const details = [
     ["📍", "Address", contact.address],
@@ -95,21 +128,7 @@ export function Home() {
       <Categories />
       <Steps />
 
-      <section id="about" className="py-20">
-        <div className="container-page grid items-center gap-8 md:grid-cols-2">
-          {about.video ? (
-            <Video id={about.video} loop className="aspect-video w-full rounded-[2rem] object-cover" />
-          ) : about.image ? (
-            <Picture id={about.image} alt={t(about.heading)} className="h-80 w-full rounded-[2rem]" />
-          ) : (
-            <MotivationReel />
-          )}
-          <div>
-            <h2 className="font-display text-4xl font-extrabold text-brand-dark italic sm:text-5xl">{t(about.heading)}</h2>
-            <p className="mt-4 whitespace-pre-line text-zinc-700">{t(about.body)}</p>
-          </div>
-        </div>
-      </section>
+      <About />
 
       <section id="team" className="bg-brand-light py-20">
         <div className="container-page">
@@ -168,10 +187,15 @@ export function Home() {
         <Heading>{t("Contact Us")}</Heading>
         <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {details.map(([icon, label, value]) => (
-            <div key={label} className="card p-5 text-center">
+            <div key={label} className="card min-w-0 p-5 text-center">
               <span aria-hidden className="text-3xl">{icon}</span>
               <dt className="mt-2 font-semibold text-brand">{t(label)}</dt>
-              <dd className="mt-1 break-words text-sm text-zinc-600">{t(value)}</dd>
+              {/* A long email may wrap, preferably just before the @. */}
+              <dd className="mt-1 text-sm wrap-anywhere text-zinc-600">
+                {t(value).split("@").map((part, i) => (
+                  <Fragment key={i}>{i > 0 && <><wbr />@</>}{part}</Fragment>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>

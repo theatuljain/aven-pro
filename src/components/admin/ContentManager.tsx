@@ -131,7 +131,7 @@ export function ContentManager() {
         </section>
         <section className={box}>
           <h2 className={heading}>About</h2>
-          {input("about", "heading", "Heading")}
+          {input("about", "heading", "Heading (a short title; put long text in Text below)")}
           {input("about", "body", "Text", true)}
           <ImagePicker label="About image" value={content.about.image} onChange={(image) => patch("about", { image })} />
           <VideoPicker label="About video" value={content.about.video ?? ""} onChange={(video) => patch("about", { video })} />
