@@ -1,7 +1,7 @@
 /** Server only: MongoDB access. */
 import { MongoClient, type Binary, type Collection } from "mongodb";
 import { seedData } from "../seed";
-import type { Registration, SiteDocument } from "../types";
+import type { Expense, Registration, SiteDocument } from "../types";
 
 const globalForMongo = globalThis as unknown as { mongo?: Promise<MongoClient> };
 
@@ -21,6 +21,7 @@ async function database() {
 export type StoredSite = SiteDocument & { _id: "site" };
 export type Attempt = { _id: string; count: number; expiresAt: Date };
 export type Screenshot = { _id: string; data: Binary; uploadedAt: Date };
+export type Photo = { _id: string; data: Binary; uploadedAt: Date };
 
 let utrIndex: Promise<unknown> | undefined;
 
@@ -38,6 +39,8 @@ export async function registrations() {
   return collection;
 }
 export const screenshots = async (): Promise<Collection<Screenshot>> => (await database()).collection<Screenshot>("screenshots");
+export const expenses = async (): Promise<Collection<Expense>> => (await database()).collection<Expense>("expenses");
+export const photos = async (): Promise<Collection<Photo>> => (await database()).collection<Photo>("photos");
 export const attempts = async (): Promise<Collection<Attempt>> => (await database()).collection<Attempt>("attempts");
 
 /** Reads the website data, creating it from the sample data the first time. */

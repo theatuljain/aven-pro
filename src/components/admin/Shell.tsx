@@ -12,6 +12,7 @@ const LINKS = [
   ["/admin/activities", "🏏 Activities"],
   ["/admin/talent", "🎤 Talent"],
   ["/admin/pricing", "💰 Pricing"],
+  ["/admin/expenses", "🧾 Expenses"],
   ["/admin/media", "🖼️ Media & Gallery"],
   ["/admin/content", "✏️ Website Content"],
 ];

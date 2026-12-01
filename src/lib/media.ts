@@ -2,6 +2,7 @@
 
 // Uploaded files are stored in IndexedDB (prototype only).
 import { useEffect, useState } from "react";
+import { isPhotoUrl } from "./photo";
 
 export const LIMITS = {
   image: { types: ["image/jpeg", "image/png", "image/webp"], maxMb: 5 },
@@ -35,7 +36,7 @@ export const deleteFile = (id: string) => run("readwrite", (s) => s.delete(id));
 export function useMediaUrl(id: string) {
   const [loaded, setLoaded] = useState<{ id: string; url: string }>();
   useEffect(() => {
-    if (!id) return;
+    if (!id || isPhotoUrl(id)) return;
     let url = "";
     let active = true;
     run<Blob | undefined>("readonly", (s) => s.get(id))
@@ -50,5 +51,7 @@ export function useMediaUrl(id: string) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [id]);
+  // Photos saved in the database already have an address.
+  if (isPhotoUrl(id)) return id;
   return loaded && loaded.id === id ? loaded.url : "";
 }

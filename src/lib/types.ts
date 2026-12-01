@@ -87,6 +87,20 @@ export interface Registration {
   createdAt: string;
 }
 
+export const PAYMENT_MODES = ["Cash", "UPI", "Bank Transfer", "Card", "Other"] as const;
+
+/** Money spent by an AvenPro member. Only the admin can see these. */
+export interface Expense {
+  id: string;
+  member: string;
+  spentOn: string;
+  amount: number;
+  mode: (typeof PAYMENT_MODES)[number];
+  /** YYYY-MM-DD */
+  date: string;
+  createdAt: string;
+}
+
 export interface TeamPerson {
   id: string;
   name: string;

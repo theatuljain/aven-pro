@@ -9,6 +9,7 @@ import type { Faq, SiteContent, TeamPerson } from "@/lib/types";
 import { isUpiId, parseUpiUri } from "@/lib/upi";
 import { Field } from "../Field";
 import { ImagePicker, Title, VideoPicker, useSave } from "./common";
+import { PhotoUpload } from "./PhotoUpload";
 
 type Section = "announcement" | "event" | "hero" | "about" | "contact" | "social" | "payment";
 
@@ -66,6 +67,15 @@ export function ContentManager() {
     }
   }
   const person = (id: string, value: Partial<TeamPerson>) => change({ team: content.team.map((p) => (p.id === id ? { ...p, ...value } : p)) });
+
+  // A photo upload finishes later, so it is applied to the newest draft.
+  const photo = (id: string, image: string) => {
+    setDraft((current) => {
+      const base = current ?? saved;
+      return { ...base, team: base.team.map((p) => (p.id === id ? { ...p, image } : p)) };
+    });
+    clear();
+  };
 
   const question = (id: string, value: Partial<Faq>) => change({ faq: content.faq.map((f) => (f.id === id ? { ...f, ...value } : f)) });
 
@@ -135,7 +145,7 @@ export function ContentManager() {
                 <Field label="Role"><input className="input" value={p.role} onChange={(e) => person(p.id, { role: e.target.value })} /></Field>
               </div>
               <Field label="About"><input className="input" value={p.about} onChange={(e) => person(p.id, { about: e.target.value })} /></Field>
-              <ImagePicker label="Photo" value={p.image} onChange={(image) => person(p.id, { image })} />
+              <PhotoUpload name={p.name} value={p.image} onChange={(image) => photo(p.id, image)} />
               <button type="button" className="cursor-pointer text-sm font-semibold text-accent" onClick={() => change({ team: content.team.filter((x) => x.id !== p.id) })}>Remove member</button>
             </div>
           ))}

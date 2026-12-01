@@ -1,6 +1,6 @@
 import { Binary, MongoServerError } from "mongodb";
 import { registrations, screenshots } from "@/lib/server/db";
-import { clientIp, fail, readJson, serverError, withinLimit } from "@/lib/server/http";
+import { clientIp, fail, readJpeg, readJson, serverError, withinLimit } from "@/lib/server/http";
 import { publicRegistration } from "@/lib/server/public";
 import { isUtr } from "@/lib/upi";
 
@@ -15,10 +15,8 @@ export async function POST(request: Request) {
   const utr = String(body.utr ?? "").trim();
   if (!isUtr(utr)) return fail("Enter the 12-digit UTR number.", 400);
 
-  const encoded = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.screenshot ?? ""))?.[1];
-  const image = encoded ? Buffer.from(encoded, "base64") : null;
-  const isJpeg = !!image && image.length > 100 && image[0] === 0xff && image[1] === 0xd8 && image[2] === 0xff;
-  if (!image || !isJpeg || image.length > MAX_IMAGE_BYTES) return fail("Add the payment screenshot.", 400);
+  const image = readJpeg(body.screenshot, MAX_IMAGE_BYTES);
+  if (!image) return fail("Add the payment screenshot.", 400);
 
   try {
     if (!(await withinLimit(`payment:${clientIp(request)}`, 60, 60))) return fail("Too many attempts. Try again later.", 429);

@@ -20,9 +20,14 @@ MONGODB_URI=mongodb+srv://USER:PASSWORD@HOST/avenpro
 ADMIN_PASSWORD=a-long-password-for-the-admin-panel
 ```
 
+## Admin records
+
+- Admin > Expenses keeps the money spent by AvenPro members, with a total for each member. It is saved in the database and is not shown on the website.
+- Team member photos are uploaded in Admin > Website Content and saved in the database.
+
 ## Current limitations
 
-- Photos and videos are stored only in the admin's browser.
+- Gallery photos, banners and videos are stored only in the admin's browser.
 - Payments are by UPI and are checked manually: the admin matches each UTR number and amount with the bank before approving.
 - Set the receiving UPI ID in Admin > Website Content.
 - Competition fees, rules, team and contact details start as sample data.
