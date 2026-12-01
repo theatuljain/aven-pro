@@ -8,8 +8,7 @@ import { Title, useSave } from "./common";
 const COLUMNS = [
   ["individualFee", "Individual fee (₹)"],
   ["groupFee", "Group fee, whole team (₹)"],
-  ["minMembers", "Min members"],
-  ["maxMembers", "Max members"],
+  ["teamSize", "Team members"],
 ] as const;
 
 type Key = (typeof COLUMNS)[number][0];
@@ -23,8 +22,8 @@ function Row({ c }: { c: Competition }) {
   async function submit() {
     const values = Object.fromEntries(COLUMNS.map(([k]) => [k, shown(k).trim() === "" ? NaN : Number(shown(k))])) as Record<Key, number>;
     if (!(values.individualFee >= 0 && values.groupFee >= 0)) return setError("Fees must be 0 or more.");
-    const { minMembers: min, maxMembers: max } = values;
-    if (!Number.isInteger(min) || !Number.isInteger(max) || min < 2 || max < min || max > 100) return setError("Check team size (2 to 100).");
+    const size = values.teamSize;
+    if (!Number.isInteger(size) || size < 2 || size > 100) return setError("Team members must be from 2 to 100.");
     setError("");
     const ok = await save((d) => ({ ...d, competitions: d.competitions.map((x) => (x.slug === c.slug ? { ...x, ...values } : x)) }));
     if (ok) setDraft({});
@@ -49,7 +48,7 @@ export function Pricing() {
   const { competitions } = useData();
   return (
     <>
-      <Title text="New prices appear on registration forms right after saving">Pricing</Title>
+      <Title text="New prices and team sizes appear on registration forms right after saving">Pricing</Title>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-brand-light text-xs uppercase text-brand">

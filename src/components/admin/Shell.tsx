@@ -9,6 +9,7 @@ import type { Registration } from "@/lib/types";
 const LINKS = [
   ["/admin", "📊 Dashboard"],
   ["/admin/registrations", "📝 Registrations"],
+  ["/admin/certificates", "🎓 Certificates"],
   ["/admin/activities", "🏏 Activities"],
   ["/admin/talent", "🎤 Talent"],
   ["/admin/pricing", "💰 Pricing"],

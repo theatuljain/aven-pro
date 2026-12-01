@@ -32,8 +32,8 @@ function Editor({ initial, onClose }: { initial: Competition; onClose: () => voi
     event.preventDefault();
     if (!c.name.trim()) return setError("Enter a name.");
     if (!(c.prize >= 0)) return setError("Prize cannot be negative.");
-    if (!Number.isInteger(c.minMembers) || !Number.isInteger(c.maxMembers) || c.minMembers < 2 || c.maxMembers < c.minMembers || c.maxMembers > 100) {
-      return setError("Team size: minimum at least 2, maximum between the minimum and 100.");
+    if (!Number.isInteger(c.teamSize) || c.teamSize < 2 || c.teamSize > 100) {
+      return setError("Team members must be a number from 2 to 100.");
     }
     if (!c.ageCategories.length) return setError("Select at least one age category.");
     let slug = c.slug || slugify(c.name);
@@ -78,8 +78,7 @@ function Editor({ initial, onClose }: { initial: Competition; onClose: () => voi
           </Field>
         )}
         <Field label="Winning prize (₹)"><input type="number" min={0} className="input" value={c.prize} onChange={(e) => set({ prize: Number(e.target.value) })} /></Field>
-        <Field label="Minimum team members"><input type="number" min={2} className="input" value={c.minMembers} onChange={(e) => set({ minMembers: Number(e.target.value) })} /></Field>
-        <Field label="Maximum team members"><input type="number" min={2} className="input" value={c.maxMembers} onChange={(e) => set({ maxMembers: Number(e.target.value) })} /></Field>
+        <Field label="Team members in a group entry" hint="Including the leader"><input type="number" min={2} max={100} className="input" value={c.teamSize} onChange={(e) => set({ teamSize: Number(e.target.value) })} /></Field>
       </div>
       <ImagePicker label="Card and banner image" value={c.image} onChange={(image) => set({ image })} />
       <Field label="Short description">{text("summary")}</Field>

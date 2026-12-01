@@ -15,14 +15,13 @@ export function RegistrationForm({ type, competition: c, onDone }: { type: Regis
   const t = useT();
   const isGroup = type === "group";
   const [form, setForm] = useState(EMPTY);
-  const [count, setCount] = useState(c.minMembers);
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
 
-  // Keep the count inside the limits even if the admin changes them.
-  const size = Math.min(Math.max(count, c.minMembers), c.maxMembers);
+  // The admin decides how many members a team has.
+  const size = c.teamSize;
   const amount = isGroup ? c.groupFee : c.individualFee;
   const ages = AGE_CATEGORIES.filter((a) => c.ageCategories.includes(a.id));
   const age = ages.find((a) => a.id === form.ageCategory);
@@ -136,13 +135,9 @@ export function RegistrationForm({ type, competition: c, onDone }: { type: Regis
 
       {isGroup && (
         <>
-          <Field label={t("Number of team members (including leader) *")} hint={t("Between {min} and {max}", { min: c.minMembers, max: c.maxMembers })}>
-            <select className="input" value={size} onChange={(e) => setCount(Number(e.target.value))}>
-              {Array.from({ length: c.maxMembers - c.minMembers + 1 }, (_, i) => c.minMembers + i).map((n) => <option key={n} value={n}>{t("{count} members", { count: n })}</option>)}
-            </select>
-          </Field>
           <fieldset className="space-y-3">
             <legend className="mb-1 text-sm font-medium">{t("Team member details *")}</legend>
+            <p className="text-sm text-zinc-600">{t("Enter all {count} members, including the leader.", { count: size })}</p>
             {Array.from({ length: size }, (_, i) => (
               <div key={i}>
                 <div className="grid grid-cols-[1.5rem_1fr_7.5rem] items-center gap-2 sm:grid-cols-[1.5rem_1fr_8rem_11rem]">
@@ -176,12 +171,7 @@ export function RegistrationForm({ type, competition: c, onDone }: { type: Regis
 
       <dl className="space-y-1 rounded-xl bg-brand-light p-4 text-sm" aria-live="polite">
         <div className="flex justify-between text-base font-bold text-brand"><dt>{t("Total registration amount")}</dt><dd>{money(amount)}</dd></div>
-        {isGroup && (
-          <>
-            <div className="flex justify-between"><dt>{t("Number of members")}</dt><dd>{size}</dd></div>
-            <div className="flex justify-between"><dt>{t("Per member contribution")}</dt><dd>{money(amount / size)}</dd></div>
-          </>
-        )}
+        {isGroup && <div className="flex justify-between"><dt>{t("Number of members")}</dt><dd>{size}</dd></div>}
       </dl>
 
       {Object.keys(errors).length > 0 && <p role="alert" className="text-sm font-medium text-accent">{errors.form ?? t("Please correct the highlighted fields.")}</p>}

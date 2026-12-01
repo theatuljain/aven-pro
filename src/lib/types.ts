@@ -21,8 +21,8 @@ export interface Competition {
   allowGroup: boolean;
   individualFee: number;
   groupFee: number;
-  minMembers: number;
-  maxMembers: number;
+  /** Number of members in a group entry, including the leader. */
+  teamSize: number;
   ageCategories: string[];
 }
 

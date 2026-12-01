@@ -1,7 +1,7 @@
 /** Server only: MongoDB access. */
 import { MongoClient, type Binary, type Collection } from "mongodb";
 import { seedData } from "../seed";
-import type { Expense, Registration, SiteDocument } from "../types";
+import type { Competition, Expense, Registration, SiteDocument } from "../types";
 
 const globalForMongo = globalThis as unknown as { mongo?: Promise<MongoClient> };
 
@@ -43,6 +43,12 @@ export const expenses = async (): Promise<Collection<Expense>> => (await databas
 export const photos = async (): Promise<Collection<Photo>> => (await database()).collection<Photo>("photos");
 export const attempts = async (): Promise<Collection<Attempt>> => (await database()).collection<Attempt>("attempts");
 
+/** Data saved earlier had a minimum and maximum; the maximum becomes the team size. */
+function withTeamSize(saved: Competition & { minMembers?: number; maxMembers?: number }): Competition {
+  const { minMembers, maxMembers, ...competition } = saved;
+  return { ...competition, teamSize: competition.teamSize ?? maxMembers ?? minMembers ?? 2 };
+}
+
 /** Reads the website data, creating it from the sample data the first time. */
 export async function readSite(): Promise<SiteDocument> {
   const collection = await sites();
@@ -58,7 +64,7 @@ export async function readSite(): Promise<SiteDocument> {
   if (!site) throw new Error("Website data could not be created.");
   return {
     version: site.version,
-    competitions: site.competitions,
+    competitions: site.competitions.map(withTeamSize),
     // Sections added after the data was first saved still need a value.
     content: {
       ...seedData.content,

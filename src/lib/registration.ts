@@ -25,7 +25,7 @@ export function checkRegistration(input: Partial<RegistrationInput> | null, c: C
   if (email && !isEmail(email)) return { error: "Enter a valid email address." };
 
   const list = Array.isArray(input.members) ? input.members : [];
-  const validSize = isGroup ? list.length >= c.minMembers && list.length <= c.maxMembers : list.length === 1;
+  const validSize = isGroup ? list.length === c.teamSize : list.length === 1;
   if (!validSize) return { error: "The number of members is not allowed for this competition. Reload the page and try again." };
   const members = list.map((m) => ({
     name: isGroup ? text(m?.name) : participantName,

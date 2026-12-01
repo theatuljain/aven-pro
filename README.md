@@ -22,6 +22,8 @@ ADMIN_PASSWORD=a-long-password-for-the-admin-panel
 
 ## Admin records
 
+- Admin > Pricing (or the competition editor) sets the exact number of members for a group entry.
+- Admin > Certificates downloads participation certificates (PDF).
 - Admin > Expenses keeps the money spent by AvenPro members, with a total for each member. It is saved in the database and is not shown on the website.
 - Team member photos are uploaded in Admin > Website Content and saved in the database.
 

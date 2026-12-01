@@ -41,28 +41,27 @@ export function newCompetition(
     allowGroup: true,
     individualFee: 300,
     groupFee: 3000,
-    minMembers: 2,
-    maxMembers: 10,
+    teamSize: 10,
     ageCategories: AGE_CATEGORIES.map((a) => a.id),
     ...base,
   };
 }
 
 const game = (group: GroupId, slug: string, name: string, icon: string, extra: Partial<Competition> = {}) =>
-  newCompetition({ type: "activity", group, slug, name, icon, individualFee: 500, groupFee: 5000, maxMembers: 15, ...extra });
+  newCompetition({ type: "activity", group, slug, name, icon, individualFee: 500, groupFee: 5000, teamSize: 15, ...extra });
 
 const talent = (slug: string, name: string, icon: string) =>
   newCompetition({ type: "talent", slug, name, icon });
 
 export const seedData: SiteData = {
   competitions: [
-    game("group-a", "cricket", "Cricket", "🏏", { prize: 11000, groupFee: 20000, maxMembers: 30 }),
-    game("group-a", "basketball", "Basketball", "🏀", { maxMembers: 12 }),
-    game("group-a", "football", "Football", "⚽", { maxMembers: 18 }),
-    game("group-a", "volleyball", "Volleyball", "🏐", { maxMembers: 12 }),
-    game("group-b", "kabaddi", "Kabaddi", "🤼", { maxMembers: 12 }),
+    game("group-a", "cricket", "Cricket", "🏏", { prize: 11000, groupFee: 20000, teamSize: 30 }),
+    game("group-a", "basketball", "Basketball", "🏀", { teamSize: 12 }),
+    game("group-a", "football", "Football", "⚽", { teamSize: 18 }),
+    game("group-a", "volleyball", "Volleyball", "🏐", { teamSize: 12 }),
+    game("group-b", "kabaddi", "Kabaddi", "🤼", { teamSize: 12 }),
     game("group-b", "kho-kho", "Kho-Kho", "🏃"),
-    game("group-b", "tug-of-war", "Tug of War", "🪢", { maxMembers: 10 }),
+    game("group-b", "tug-of-war", "Tug of War", "🪢", { teamSize: 10 }),
     game("group-c", "athletics", "Athletics", "👟"),
     game("group-c", "long-jump", "Long Jump", "🦘"),
     game("group-c", "high-jump", "High Jump", "🤸"),
@@ -82,7 +81,7 @@ export const seedData: SiteData = {
     faq: [
       { id: "f1", question: "Who can take part?", answer: "Anyone aged 10 to 55. There are three age categories: 10–17, 18–35 and 36–55 years." },
       { id: "f2", question: "Can I register alone, or do I need a team?", answer: "Each competition page shows whether individual entry, group entry or both are allowed, along with the team size limit." },
-      { id: "f3", question: "How is the group fee shared?", answer: "The group fee is for the whole team. The registration form shows each member's share." },
+      { id: "f3", question: "Is the group fee for each member?", answer: "No. The group fee is one amount for the whole team." },
       { id: "f4", question: "Do children need permission?", answer: "Yes. Entries in the 10–17 category need a parent or guardian's name, mobile number and consent." },
       { id: "f5", question: "How do I pay the fee?", answer: "Pay by UPI after registering, then submit the 12-digit UTR number and a screenshot. The organisers verify every payment." },
     ],

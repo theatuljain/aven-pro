@@ -110,7 +110,6 @@ export function PaymentPanel({ registration, phone }: { registration: PublicRegi
         <p className="mt-1 text-xs text-zinc-600">{t("Save this number. You need it to check your status.")}</p>
         <p className="mt-4 text-sm">{t(r.competitionName)}</p>
         <p className="font-display text-5xl font-bold">{money(r.amount)}</p>
-        {r.type === "group" && <p className="text-sm">{t("{count} members, {share} each", { count: r.memberCount, share: money(r.amount / r.memberCount) })}</p>}
       </div>
 
       <div role="status" className={`rounded-2xl p-5 text-sm ${r.amount > 0 ? status[2] : "bg-brand-light"}`}>

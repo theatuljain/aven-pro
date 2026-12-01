@@ -111,7 +111,7 @@ export function DetailView({ type, slug, groupId }: { type: CompetitionType; slu
             <section className="card p-6">
               <h2 className="font-semibold text-brand">{t("Group participation")}</h2>
               <p className="mt-2 text-sm">
-                {c.allowGroup ? t("Allowed: {min} to {max} members. Team fee {fee}", { min: c.minMembers, max: c.maxMembers, fee: money(c.groupFee) }) : t("Not available")}
+                {c.allowGroup ? t("Allowed: team of {count} members. Team fee {fee}", { count: c.teamSize, fee: money(c.groupFee) }) : t("Not available")}
               </p>
             </section>
           </div>
