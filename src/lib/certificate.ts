@@ -7,13 +7,14 @@ const PAGE_W = 297;
 const PAGE_H = 165.76; // Matches the 1376x768 certificate background aspect ratio
 const CENTER_X = PAGE_W / 2;
 
-let cachedBg: Promise<string> | null = null;
+const cachedImages = new Map<string, Promise<string>>();
 
-function loadBackground(): Promise<string> {
-  if (!cachedBg) {
-    cachedBg = fetch("/certificate-bg.jpg")
+function loadImage(url: string, label: string): Promise<string> {
+  let image = cachedImages.get(url);
+  if (!image) {
+    image = fetch(url)
       .then((res) => {
-        if (!res.ok) throw new Error("Could not load certificate template.");
+        if (!res.ok) throw new Error(`Could not load ${label}.`);
         return res.blob();
       })
       .then(
@@ -21,17 +22,32 @@ function loadBackground(): Promise<string> {
           new Promise<string>((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = () => resolve(String(reader.result));
-            reader.onerror = () => reject(new Error("Could not read certificate template."));
+            reader.onerror = () => reject(new Error(`Could not read ${label}.`));
             reader.readAsDataURL(blob);
           }),
       )
       .catch((error) => {
-        cachedBg = null;
+        cachedImages.delete(url);
         throw error;
       });
+    cachedImages.set(url, image);
   }
-  return cachedBg;
+  return image;
 }
+
+/**
+ * The two signatories stand on the printed lines on either side of the ribbon.
+ * Both signatures get the same height, so that they look equally big.
+ */
+const SIGNATURES = [
+  { alias: "avenpro-sign-rajni", url: "/signatures/rajni.png", ratio: 307 / 700, centerX: 64.1 },
+  { alias: "avenpro-sign-rajveer", url: "/signatures/rajveer.png", ratio: 416 / 800, centerX: 233.7 },
+];
+const SIGN_HEIGHT = 13;
+const SIGN_MAX_WIDTH = 36;
+const SIGN_LINE_Y = 124.8; // the printed lines
+const SIGN_LABEL_Y = 132.8;
+const SIGN_LABEL_WIDTH = 47;
 
 function formatCertificateDate(eventDate?: string): string {
   const parsed = eventDate ? new Date(eventDate) : new Date();
@@ -62,6 +78,7 @@ function safeFilePart(value: string): string {
 function drawPage(
   pdf: jsPDF,
   bgDataUrl: string,
+  signatures: string[],
   {
     participantName,
     teamName,
@@ -126,7 +143,7 @@ function drawPage(
   pdf.setFont("times", "bold");
   fitTextSize(pdf, headline, 222, hasTeam ? 21 : 23, 13.5);
   pdf.setTextColor(20, 96, 44);
-  pdf.text(headline, CENTER_X, hasTeam ? 98.5 : 95.5, { align: "center" });
+  pdf.text(headline, CENTER_X, hasTeam ? 97.6 : 95.5, { align: "center" });
 
   // Rich 2-line recognition paragraph
   pdf.setFont("helvetica", "normal");
@@ -141,14 +158,24 @@ function drawPage(
   const line1Fit = fitTextSize(pdf, line1, 220, 10.5, 8.5);
   const line2Fit = fitTextSize(pdf, line2, 220, 10.5, 8.5);
   pdf.setFontSize(Math.min(line1Fit, line2Fit));
-  pdf.text(line1, CENTER_X, hasTeam ? 105.5 : 103.5, { align: "center" });
-  pdf.text(line2, CENTER_X, hasTeam ? 111.0 : 109.5, { align: "center" });
+  pdf.text(line1, CENTER_X, hasTeam ? 104.6 : 103.5, { align: "center" });
+  pdf.text(line2, CENTER_X, hasTeam ? 110.0 : 109.5, { align: "center" });
 
-  // Autofilled date above the left DATE line (authorized signature on the right stays blank)
+  // The date sits in the middle, above the ribbon.
   pdf.setFont("helvetica", "bold");
-  pdf.setFontSize(10.5);
+  pdf.setFontSize(10);
   pdf.setTextColor(28, 36, 32);
-  pdf.text(dateText, 64.1, 122.5, { align: "center" });
+  pdf.text(`Date: ${dateText}`, CENTER_X, 116.9, { align: "center" });
+
+  SIGNATURES.forEach((sign, i) => {
+    const width = Math.min(SIGN_MAX_WIDTH, SIGN_HEIGHT / sign.ratio);
+    const height = width * sign.ratio;
+    pdf.addImage(signatures[i], "PNG", sign.centerX - width / 2, SIGN_LINE_Y - 0.8 - height, width, height, sign.alias, "FAST");
+    pdf.setFont("helvetica", "normal");
+    pdf.setTextColor(28, 36, 32);
+    fitTextSize(pdf, "AUTHORIZED SIGNATURE", SIGN_LABEL_WIDTH, 12, 6);
+    pdf.text("AUTHORIZED SIGNATURE", sign.centerX, SIGN_LABEL_Y, { align: "center" });
+  });
 }
 
 /** Downloads a single-page or multi-page (all team members) AvenPro Certificate of Participation PDF. */
@@ -156,7 +183,10 @@ export async function downloadCertificatesPdf(
   registration: Registration,
   { eventDate, memberName }: { eventDate?: string; memberName?: string } = {},
 ) {
-  const bgDataUrl = await loadBackground();
+  const [bgDataUrl, ...signatures] = await Promise.all([
+    loadImage("/certificate-bg.jpg", "certificate template"),
+    ...SIGNATURES.map((s) => loadImage(s.url, "signature")),
+  ]);
   const dateText = formatCertificateDate(eventDate);
   const teamName = registration.type === "group" ? registration.teamName : undefined;
 
@@ -171,7 +201,7 @@ export async function downloadCertificatesPdf(
 
   finalNames.forEach((name, index) => {
     if (index > 0) pdf.addPage([PAGE_W, PAGE_H], "landscape");
-    drawPage(pdf, bgDataUrl, {
+    drawPage(pdf, bgDataUrl, signatures, {
       participantName: name,
       teamName,
       sportName: registration.competitionName,
