@@ -41,7 +41,7 @@ function Details({ r, onClose }: { r: Registration; onClose: () => void }) {
     ...(r.guardianName ? [["Parent / guardian", `${r.guardianName} (${r.guardianPhone})`]] : []),
     ["Amount", money(r.amount)],
     ["Payment status", STATUS[r.paymentStatus]],
-    ["UTR number", r.utr ?? "Not submitted"],
+    ...(r.utr ? [["UTR number", r.utr]] : []),
     ["Registered on", date(r.createdAt)],
   ];
   return (

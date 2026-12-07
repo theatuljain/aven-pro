@@ -83,7 +83,7 @@ export const seedData: SiteData = {
       { id: "f2", question: "Can I register alone, or do I need a team?", answer: "Each competition page shows whether individual entry, group entry or both are allowed, along with the team size limit." },
       { id: "f3", question: "Is the group fee for each member?", answer: "No. The group fee is one amount for the whole team." },
       { id: "f4", question: "Do children need permission?", answer: "Yes. Entries in the 10–17 category need a parent or guardian's name, mobile number and consent." },
-      { id: "f5", question: "How do I pay the fee?", answer: "Pay by UPI after registering, then submit the 12-digit UTR number and a screenshot. The organisers verify every payment." },
+      { id: "f5", question: "How do I pay the fee?", answer: "Pay by UPI after registering, then upload the payment screenshot. The organisers verify every payment." },
     ],
     hero: {
       title: "Universal Sports & Talent Competition",

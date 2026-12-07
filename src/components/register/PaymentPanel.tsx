@@ -8,7 +8,7 @@ import { compressImage } from "@/lib/image";
 import { useT } from "@/lib/i18n";
 import { api, useData } from "@/lib/store";
 import type { PublicRegistration } from "@/lib/types";
-import { isUpiId, isUtr, upiLink } from "@/lib/upi";
+import { isUpiId, upiLink } from "@/lib/upi";
 import { money } from "@/lib/utils";
 import { Field } from "../Field";
 
@@ -31,7 +31,6 @@ function QrCode({ value }: { value: string }) {
 
 function ProofForm({ registration: r, phone, onSubmitted }: { registration: PublicRegistration; phone: string; onSubmitted: (r: PublicRegistration) => void }) {
   const t = useT();
-  const [utr, setUtr] = useState("");
   const [screenshot, setScreenshot] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,12 +49,11 @@ function ProofForm({ registration: r, phone, onSubmitted }: { registration: Publ
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (!isUtr(utr)) return setError(t("Enter the 12-digit UTR number."));
     if (!screenshot) return setError(t("Add the payment screenshot."));
     setBusy(true);
     setError("");
     try {
-      onSubmitted(await api<PublicRegistration>("/api/payments", "POST", { registrationId: r.id, phone, utr, screenshot }));
+      onSubmitted(await api<PublicRegistration>("/api/payments", "POST", { registrationId: r.id, phone, screenshot }));
     } catch (e) {
       setError(t((e as Error).message));
     }
@@ -65,9 +63,6 @@ function ProofForm({ registration: r, phone, onSubmitted }: { registration: Publ
   return (
     <form noValidate onSubmit={submit} className="card space-y-4 p-6">
       <h2 className="font-display text-2xl font-semibold text-brand">{t("After paying, send the proof")}</h2>
-      <Field label={t("UTR number (12 digits) *")} hint={t("Open the payment in your UPI app. It is shown as UTR or UPI transaction ID.")}>
-        <input className="input tracking-widest" inputMode="numeric" maxLength={12} value={utr} onChange={(e) => setUtr(e.target.value.replace(/\D/g, ""))} />
-      </Field>
       <Field label={t("Payment screenshot *")}>
         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} className="block w-full text-sm file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-brand file:px-5 file:py-2 file:font-semibold file:text-white" />
       </Field>

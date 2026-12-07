@@ -7,7 +7,7 @@ import type { Registration } from "@/lib/types";
 import { money } from "@/lib/utils";
 import { useRegistrations } from "./Shell";
 
-/** Screenshot, UTR and the approve or reject buttons for one registration. */
+/** Screenshot and the approve or reject buttons for one registration. */
 export function PaymentReview({ r }: { r: Registration }) {
   const { refresh } = useRegistrations();
   const [reason, setReason] = useState("");
@@ -18,7 +18,7 @@ export function PaymentReview({ r }: { r: Registration }) {
 
   async function review(action: "approve" | "reject") {
     if (action === "reject" && !reason.trim()) return setError("Write the reason for rejecting. The participant will see it.");
-    if (action === "approve" && !window.confirm(`Have you found UTR ${r.utr} with ${money(r.amount)} in your bank or UPI app?`)) return;
+    if (action === "approve" && !window.confirm(`Have you received ${money(r.amount)}${r.utr ? ` (UTR ${r.utr})` : ""} in your bank or UPI app?`)) return;
     setBusy(true);
     setError("");
     try {
@@ -38,7 +38,7 @@ export function PaymentReview({ r }: { r: Registration }) {
       {r.paymentStatus === "Rejected" ? (
         <p className="mt-2 text-sm">Rejected{r.rejectedUtr && ` (UTR ${r.rejectedUtr})`}: {r.rejectReason}</p>
       ) : (
-        <p className="mt-2 text-sm">Find <strong>UTR {r.utr}</strong> in your bank or UPI app. The amount received must be <strong>{money(r.amount)}</strong>. Do not approve from the screenshot alone.</p>
+        <p className="mt-2 text-sm">Find this payment in your bank or UPI app{r.utr && <> (<strong>UTR {r.utr}</strong>)</>}. The amount received must be <strong>{money(r.amount)}</strong>. Do not approve from the screenshot alone.</p>
       )}
       <a href={shot} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
         <img src={shot} alt="Payment screenshot" className="max-h-96 rounded-lg border border-zinc-200" />

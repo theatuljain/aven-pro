@@ -39,13 +39,14 @@ export async function PATCH(request: Request, { params }: Context) {
       if (!reason) return fail("Write the reason for rejecting.", 400);
       const current = await collection.findOne({ id, paymentStatus: { $in: ["Submitted", "Approved"] } });
       if (current) {
-        // The UTR is released, so its real owner can still use it.
+        // An older payment may carry a UTR number. It is kept for the status search.
+        const rejected = { paymentStatus: "Rejected" as const, rejectReason: reason, reviewedAt: new Date().toISOString() };
         const result = await collection.updateOne(
-          { id, utr: current.utr },
-          {
-            $set: { paymentStatus: "Rejected", rejectReason: reason, rejectedUtr: current.utr, reviewedAt: new Date().toISOString() },
-            $unset: { utr: "" },
-          },
+          // submittedAt makes sure that this is still the proof the admin looked at.
+          { id, submittedAt: current.submittedAt, paymentStatus: { $in: ["Submitted", "Approved"] } },
+          current.utr
+            ? { $set: { ...rejected, rejectedUtr: current.utr }, $unset: { utr: "" } }
+            : { $set: rejected, $unset: { rejectedUtr: "" } },
         );
         matched = result.matchedCount;
       }
