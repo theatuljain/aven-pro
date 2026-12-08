@@ -48,6 +48,7 @@ export const hi: Record<string, string> = {
   "{name} (link coming soon)": "{name} (लिंक जल्द आएगा)",
   "Universal Sports & Talent Federation (USTF). One Platform, Unlimited Talent.": "यूनिवर्सल स्पोर्ट्स एंड टैलेंट फ़ेडरेशन (USTF)। एक मंच, असीमित प्रतिभा।",
   "© 2026 AvenPro (USTF). All rights reserved.": "© 2026 AvenPro (USTF)। सर्वाधिकार सुरक्षित।",
+  "Developed by": "डेवलपर:",
 
   // Hero
   "Universal Sports & Talent Competition": "यूनिवर्सल खेल एवं प्रतिभा प्रतियोगिता",

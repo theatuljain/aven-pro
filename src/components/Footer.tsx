@@ -53,7 +53,13 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-white/15 py-4 text-center text-xs text-white/60">{t("© 2026 AvenPro (USTF). All rights reserved.")}</p>
+      <div className="border-t border-white/15 px-4 py-4 text-center text-xs text-white/60">
+        <p>{t("© 2026 AvenPro (USTF). All rights reserved.")}</p>
+        <p className="mt-1">
+          {t("Developed by")}{" "}
+          <a href="https://affobe.com/" target="_blank" rel="noopener" className="font-semibold text-gold hover:underline">affobe.com</a>
+        </p>
+      </div>
     </footer>
   );
 }
